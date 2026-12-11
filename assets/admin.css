@@ -1,0 +1,306 @@
+.openbridge-wrap {
+	max-width: 1120px;
+}
+
+.openbridge-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 12px 0 20px;
+}
+
+.openbridge-header h1 {
+	margin: 0 0 6px;
+	padding: 0;
+}
+
+.openbridge-subtitle {
+	margin: 0;
+	color: #50575e;
+	max-width: 700px;
+}
+
+.openbridge-header-actions {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.openbridge-notice {
+	padding: 12px 16px;
+	border-left: 4px solid #2271b1;
+	background: #fff;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	margin-bottom: 16px;
+}
+
+.openbridge-notice.is-success {
+	border-left-color: #00a32a;
+}
+
+.openbridge-notice.is-error {
+	border-left-color: #d63638;
+}
+
+.openbridge-layout {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 20px;
+}
+
+.openbridge-panel {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 20px;
+}
+
+.openbridge-panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 16px;
+	border-bottom: 1px solid #f0f0f1;
+	padding-bottom: 12px;
+}
+
+.openbridge-panel-head h2 {
+	margin: 0;
+	font-size: 16px;
+}
+
+.openbridge-muted {
+	color: #646970;
+	font-size: 13px;
+}
+
+.openbridge-endpoint-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.openbridge-endpoint-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	padding: 14px 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fbfbfc;
+}
+
+.openbridge-endpoint-meta h3 {
+	margin: 0 0 4px;
+	font-size: 14px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.openbridge-endpoint-url {
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+	color: #50575e;
+	word-break: break-all;
+}
+
+.openbridge-endpoint-sub {
+	font-size: 12px;
+	color: #646970;
+	margin-top: 4px;
+}
+
+.openbridge-endpoint-actions {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.openbridge-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.openbridge-badge.is-ready {
+	background: #edfaef;
+	color: #007017;
+	border: 1px solid #b8e6bf;
+}
+
+.openbridge-badge.is-warn {
+	background: #fcf9e8;
+	color: #8a6100;
+	border: 1px solid #f0d77d;
+}
+
+.openbridge-badge.is-off {
+	background: #f0f0f1;
+	color: #50575e;
+	border: 1px solid #dcdcde;
+}
+
+.openbridge-badge.is-slot {
+	background: #f0f6fc;
+	color: #135e96;
+	border: 1px solid #c5d9ed;
+}
+
+.openbridge-preset-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.openbridge-preset-btn {
+	border: 1px solid #c3c4c7;
+	background: #fff;
+	border-radius: 4px;
+	padding: 6px 12px;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	color: #1d2327;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.openbridge-preset-btn:hover {
+	border-color: #2271b1;
+	color: #2271b1;
+}
+
+.openbridge-preset-btn.is-active {
+	border-color: #2271b1;
+	background: #f0f6fc;
+	color: #135e96;
+	font-weight: 600;
+}
+
+.openbridge-field {
+	margin-bottom: 16px;
+}
+
+.openbridge-label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 6px;
+	color: #1d2327;
+}
+
+.openbridge-grid-2 {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 16px;
+}
+
+.openbridge-grid-2 input.regular-text,
+.openbridge-grid-2 select {
+	width: 100%;
+	max-width: 100%;
+}
+
+.openbridge-checkboxes {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.openbridge-key-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.openbridge-advanced {
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 10px 14px;
+	margin-bottom: 16px;
+	background: #fbfbfc;
+}
+
+.openbridge-advanced summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.openbridge-advanced-body {
+	margin-top: 14px;
+}
+
+.openbridge-test-result {
+	border-radius: 4px;
+	padding: 12px 14px;
+	margin-bottom: 16px;
+	font-size: 13px;
+}
+
+.openbridge-test-result.is-ok {
+	background: #edfaef;
+	border: 1px solid #b8e6bf;
+	color: #1d2327;
+}
+
+.openbridge-test-result.is-fail {
+	background: #fcf0f1;
+	border: 1px solid #f5b5b8;
+	color: #8a1f23;
+}
+
+.openbridge-model-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.openbridge-model-chip {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+	padding: 3px 8px;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 11px;
+	cursor: pointer;
+	color: #1d2327;
+}
+
+.openbridge-model-chip:hover {
+	border-color: #2271b1;
+	color: #2271b1;
+	background: #f0f6fc;
+}
+
+.openbridge-model-chip.is-pinned {
+	border-color: #00a32a;
+	background: #edfaef;
+	color: #007017;
+}
+
+.openbridge-form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+	padding-top: 8px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.openbridge-empty {
+	padding: 28px 16px;
+	text-align: center;
+	background: #fbfbfc;
+	border: 1px dashed #c3c4c7;
+	border-radius: 6px;
+}
