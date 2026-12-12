@@ -27,7 +27,8 @@
 	"scripts": {
 		"test": "vendor/bin/phpunit",
 		"lint": "vendor/bin/phpcs",
-		"lint:fix": "vendor/bin/phpcbf"
+		"lint:fix": "vendor/bin/phpcbf",
+		"zip": "php bin/build-zip.php"
 	},
 	"config": {
 		"allow-plugins": {

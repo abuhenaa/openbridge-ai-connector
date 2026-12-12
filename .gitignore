@@ -9,6 +9,9 @@
 phpcs.xml
 phpunit.xml
 
+# Internal dev docs
+/.dev-docs/
+
 # Build & release artifacts
 /dist/
 *.zip

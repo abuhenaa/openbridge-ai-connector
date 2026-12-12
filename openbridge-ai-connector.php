@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       OpenBridge — Connector for OpenAI-Compatible AI
- * Plugin URI:        https://wordpress.org/plugins/openbridge-ai-connector/
- * Description:       Connect up to 5 simultaneous OpenAI-compatible AI endpoints (Token Harbor, OpenRouter, Groq, DeepSeek, Together AI, Ollama, LM Studio, or any custom /v1 API) to WordPress Connectors and the WP AI Client.
+ * Plugin URI:        https://github.com/abuhenaa/openbridge-ai-connector
+ * Description:       Connect up to 5 OpenAI-compatible AI endpoints (Token Harbor, OpenRouter, Groq, DeepSeek, Ollama, LM Studio, or custom APIs) to WordPress.
  * Requires at least: 7.0
  * Requires PHP:      8.1
  * Version:           1.0.0

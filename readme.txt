@@ -1,5 +1,5 @@
 === OpenBridge — Connector for OpenAI-Compatible AI ===
-Contributors: abuhenaa
+Contributors: codexa
 Tags: connector, ai, openai-compatible, llm, ollama
 Requires at least: 7.0
 Tested up to: 7.2
@@ -8,7 +8,7 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect up to 5 simultaneous OpenAI-compatible AI endpoints (Token Harbor, OpenRouter, Groq, DeepSeek, Ollama, LM Studio, or custom APIs) to WordPress Connectors.
+Connect up to 5 OpenAI-compatible AI endpoints (Token Harbor, OpenRouter, Groq, DeepSeek, Ollama, LM Studio, or custom APIs) to WordPress.
 
 == Description ==
 

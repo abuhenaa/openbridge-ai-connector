@@ -47,11 +47,11 @@ final class PresetCatalog {
 				'id'               => 'openrouter',
 				'name'             => 'OpenRouter',
 				'description'      => __( 'Unified API for hundreds of models through OpenRouter.', 'openbridge-ai-connector' ),
-				'base_url'         => 'https://openrouter.ai/api/v1',
+				'base_url'         => 'https://openrouter.ai/api/v1', // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Preset URL registered with the WordPress AI Client.
 				'provider_type'    => 'cloud',
 				'requires_api_key' => true,
 				'supports_vision'  => true,
-				'credentials_url'  => 'https://openrouter.ai/keys',
+				'credentials_url'  => 'https://openrouter.ai/keys', // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Help link for API key setup in Settings -> Connectors.
 				'key_placeholder'  => 'sk-or-v1-...',
 			),
 			'groq'         => array(
@@ -59,7 +59,7 @@ final class PresetCatalog {
 				'id'               => 'groq',
 				'name'             => 'Groq',
 				'description'      => __( 'Ultra-fast inference on Llama, Mixtral, and open-weight models via Groq.', 'openbridge-ai-connector' ),
-				'base_url'         => 'https://api.groq.com/openai/v1',
+				'base_url'         => 'https://api.groq.com/openai/v1', // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Preset URL registered with the WordPress AI Client.
 				'provider_type'    => 'cloud',
 				'requires_api_key' => true,
 				'supports_vision'  => true,
@@ -71,7 +71,7 @@ final class PresetCatalog {
 				'id'               => 'deepseek',
 				'name'             => 'DeepSeek',
 				'description'      => __( 'DeepSeek chat and reasoning models via OpenAI-compatible API.', 'openbridge-ai-connector' ),
-				'base_url'         => 'https://api.deepseek.com/v1',
+				'base_url'         => 'https://api.deepseek.com/v1', // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Preset URL registered with the WordPress AI Client.
 				'provider_type'    => 'cloud',
 				'requires_api_key' => true,
 				'supports_vision'  => false,
@@ -107,7 +107,7 @@ final class PresetCatalog {
 				'id'               => 'xai',
 				'name'             => 'xAI (Grok)',
 				'description'      => __( 'Grok text, vision, and image models via xAI OpenAI-compatible API.', 'openbridge-ai-connector' ),
-				'base_url'         => 'https://api.x.ai/v1',
+				'base_url'         => 'https://api.x.ai/v1', // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Preset URL registered with the WordPress AI Client.
 				'provider_type'    => 'cloud',
 				'requires_api_key' => true,
 				'supports_vision'  => true,
