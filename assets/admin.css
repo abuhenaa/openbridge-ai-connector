@@ -214,11 +214,26 @@
 	gap: 8px;
 }
 
-.openbridge-key-row {
+.openbridge-credentials-box {
+	padding: 14px 16px;
+	border: 1px solid #c5d9ed;
+	border-radius: 6px;
+	background: #f6f9fc;
+}
+
+.openbridge-credentials-head {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
 	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 6px;
+}
+
+.openbridge-test-key-wrap {
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid #dcdcde;
 }
 
 .openbridge-advanced {

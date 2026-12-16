@@ -52,6 +52,7 @@ abstract class TestCase extends PhpUnitTestCase {
 				'esc_url_raw'         => static fn( string $url ): string => filter_var( $url, FILTER_VALIDATE_URL ) ? $url : '',
 				'wp_parse_url'        => static fn( string $url, int $component = -1 ) => parse_url( $url, $component ),
 				'wp_json_encode'      => static fn( mixed $data ): string|false => json_encode( $data ),
+				'wp_get_connectors'   => static fn(): array => array(),
 				'is_wp_error'         => static fn( mixed $thing ): bool => $thing instanceof \WP_Error,
 				'get_option'          => static function ( string $name, mixed $default = false ) use ( &$options ): mixed {
 					return array_key_exists( $name, $options ) ? $options[ $name ] : $default;
@@ -77,3 +78,4 @@ abstract class TestCase extends PhpUnitTestCase {
 		parent::tearDown();
 	}
 }
+

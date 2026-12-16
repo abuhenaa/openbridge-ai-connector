@@ -231,15 +231,23 @@ final class SettingsPage {
 							</label>
 						</div>
 
-						<div class="openbridge-field" id="openbridge-api-key-wrap">
-							<label for="openbridge-api-key" class="openbridge-label"><?php esc_html_e( 'API Key', 'openbridge-ai-connector' ); ?></label>
-							<div class="openbridge-key-row">
-								<input type="password" id="openbridge-api-key" class="regular-text code" autocomplete="new-password" placeholder="thk_live_..." />
-								<button type="button" class="button" id="openbridge-clear-key-btn" hidden>
-									<?php esc_html_e( 'Remove Saved Key', 'openbridge-ai-connector' ); ?>
-								</button>
+						<div class="openbridge-field openbridge-credentials-box" id="openbridge-api-key-wrap">
+							<div class="openbridge-credentials-head">
+								<strong><?php esc_html_e( 'API Credentials (Managed by WordPress Core)', 'openbridge-ai-connector' ); ?></strong>
+								<a class="button button-secondary" href="<?php echo esc_url( admin_url( 'options-connectors.php' ) ); ?>">
+									<?php esc_html_e( 'Manage API Key in Settings → Connectors', 'openbridge-ai-connector' ); ?>
+								</a>
 							</div>
-							<p class="description" id="openbridge-api-key-help"></p>
+							<p class="description" id="openbridge-api-key-help">
+								<?php esc_html_e( 'Save this endpoint first, then enter and manage its API key natively in Settings → Connectors (or via its {CONNECTOR_ID}_API_KEY environment variable / PHP constant). OpenBridge never reads or stores raw connector API keys.', 'openbridge-ai-connector' ); ?>
+							</p>
+							<div class="openbridge-test-key-wrap">
+								<label for="openbridge-test-api-key" class="openbridge-label"><?php esc_html_e( 'One-Time Test API Key (Optional — Never Saved)', 'openbridge-ai-connector' ); ?></label>
+								<input type="password" id="openbridge-test-api-key" class="regular-text code" autocomplete="off" placeholder="thk_live_..." />
+								<p class="description">
+									<?php esc_html_e( 'Leave blank to test an already-connected endpoint through the WordPress AI Client, or paste a temporary key to test a new URL before saving.', 'openbridge-ai-connector' ); ?>
+								</p>
+							</div>
 						</div>
 
 						<details class="openbridge-advanced" id="openbridge-models-details">

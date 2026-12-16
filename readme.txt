@@ -12,39 +12,49 @@ Connect up to 5 OpenAI-compatible AI endpoints (Token Harbor, OpenRouter, Groq, 
 
 == Description ==
 
-**OpenBridge** connects any OpenAI-compatible AI API directly into WordPress 7.0's native **Settings → Connectors** screen and the **WordPress AI Client** (`WordPress\AiClient`).
+**OpenBridge** is a WordPress 7.0+ AI Client provider plugin (`AbstractApiProvider`) that registers up to **5 simultaneous OpenAI-compatible AI endpoints** directly into WordPress Core's **`WordPress\AiClient`** and **Settings → Connectors** screen.
 
-Configure **up to 5 simultaneous endpoints** — mix cloud AI gateways and self-hosted local servers on the same site without writing code.
+Mix cloud AI gateways and self-hosted local servers (such as Ollama or LM Studio) on the same site without writing code.
 
 = Key Features =
 
-* **5 Simultaneous Endpoints:** Run Token Harbor, OpenRouter, Groq, DeepSeek, Ollama, LM Studio, or any custom `/v1` API side by side.
-* **One-Click Provider Presets:** Pre-filled templates for Token Harbor, OpenRouter, Groq, DeepSeek, Together AI, Fireworks AI, xAI (Grok), Ollama (Local), LM Studio (Local), and Custom endpoints.
-* **Native WordPress 7.0 Connectors Sync:** API keys are stored in WordPress core's native connector options (`connectors_ai_{id}_api_key`), automatically supporting REST masking, environment variables, and `wp-config.php` constants.
+* **5 Simultaneous Endpoints:** Register Token Harbor, OpenRouter, Groq, DeepSeek, Together AI, Fireworks AI, xAI, Ollama, LM Studio, or any custom `/v1` API side by side.
+* **One-Click Provider Presets:** Pre-filled endpoint templates in **Settings → OpenBridge AI** so administrators do not need to manually look up `/v1` base URLs.
+* **Native WordPress 7.0 Connectors Credential Ownership:** API keys are stored, masked, validated, and injected exclusively by WordPress Core in **Settings → Connectors** (including environment variable and `wp-config.php` constant support). OpenBridge never reads or stores raw connector API keys.
 * **Full AI Client Capabilities:**
-  * Text & Chat generation (`/chat/completions`) including Vision (image input), system instructions, JSON schema outputs, and tool calling.
+  * Text & Chat generation (`/chat/completions`) including Vision (image input), system instructions, JSON schema outputs, and tool/function calling.
   * Image generation (`/images/generations`).
   * Embeddings (`/embeddings`).
-* **Live Connection Test & Model Discovery:** Verify credentials, measure latency, and inspect discovered models before saving.
-* **Manual / Pinned Model Fallback:** Specify explicit text, image, or embedding model IDs for endpoints that omit `/v1/models`.
-* **SSRF-Safe Local Server Support:** Cloud endpoints strictly require HTTPS; explicitly configured local/self-hosted server endpoints are safely allowlisted by exact host and port.
+* **Live Connection Test & Click-to-Pin Models:** Test connectivity and pin specific allowed models per capability (text, image, or embedding).
+* **SSRF-Safe Local Server Support:** Cloud endpoints require HTTPS; explicitly configured local/self-hosted server endpoints are allowlisted strictly by exact scheme, host, and port.
 
-= External Services =
+== External services ==
 
-This plugin connects your WordPress site to external (or self-hosted) OpenAI-compatible AI API endpoints that **you explicitly configure** under **Settings → OpenBridge AI**.
+This plugin acts as an AI Provider bridge for the WordPress 7.0 AI Client and connects to external (or self-hosted) OpenAI-compatible API endpoints **only when explicitly configured and enabled by a site administrator** under **Settings → OpenBridge AI**. No data is transmitted to any external service by default upon activation.
 
-* **What data is sent:** Prompts, system instructions, optional image inputs, model IDs, and API credentials are sent only when an administrator tests a connection or when WordPress / another plugin invokes the configured AI provider via the WordPress AI Client.
-* **Where data is sent:** Exclusively to the Base URL(s) configured by the site administrator (for example, `https://tokenharbor.ai/v1`, `https://openrouter.ai/api/v1`, `https://api.groq.com/openai/v1`, or your own local `http://localhost:11434/v1` Ollama server). No data is sent to any third party by default before an endpoint is configured.
-* **Terms & Privacy Policies:** Because you choose the provider endpoint(s), please review the Terms of Service and Privacy Policy of each AI provider you connect (e.g., [Token Harbor](https://tokenharbor.ai), [OpenRouter](https://openrouter.ai/privacy), [Groq](https://groq.com/privacy-policy/), [DeepSeek](https://www.deepseek.com), [Together AI](https://www.together.ai/privacy)).
+**What data is sent and when:**
+* When an administrator clicks **Test Connection & Fetch Models** or when WordPress discovers available models, a `GET /models` request (with the connector's authorization header, if required) is sent to the configured endpoint Base URL.
+* When WordPress Core or another plugin invokes a configured OpenBridge provider through the WordPress AI Client (`wp_ai_client_prompt()`, image generation, or embeddings), the request payload (prompts, system instructions, conversation history, optional image inputs, model ID, and generation parameters) is sent to the configured endpoint Base URL.
+
+Below are the optional one-click third-party service presets included in the plugin, along with their Terms of Service and Privacy Policy links:
+
+* **Token Harbor** (`https://tokenharbor.ai/v1`) — Unified multi-model AI gateway for text, vision, image, and embedding requests. Provided by TH TECHNOLOGY PTE. LTD.: [Terms of Service](https://tokenharbor.ai/terms), [Privacy Policy](https://tokenharbor.ai/privacy).
+* **OpenRouter** (`https://openrouter.ai/api/v1`) — Unified API router for accessing multiple AI models. Provided by OpenRouter, Inc.: [Terms of Service](https://openrouter.ai/terms), [Privacy Policy](https://openrouter.ai/privacy).
+* **Groq** (`https://api.groq.com/openai/v1`) — High-speed inference API for open-weight language models. Provided by Groq, Inc.: [Terms of Use](https://groq.com/terms-of-use), [Privacy Policy](https://groq.com/privacy-policy).
+* **DeepSeek** (`https://api.deepseek.com/v1`) — OpenAI-compatible API for DeepSeek chat and reasoning models. Provided by Hangzhou DeepSeek Artificial Intelligence Co., Ltd.: [Terms of Service](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html), [Privacy Policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html).
+* **Together AI** (`https://api.together.xyz/v1`) — Inference API for open-source text, vision, image, and embedding models. Provided by Together Computer, Inc.: [Terms of Service](https://www.together.ai/terms-of-service), [Privacy Policy](https://www.together.ai/privacy).
+* **Fireworks AI** (`https://api.fireworks.ai/inference/v1`) — Serverless inference API for open AI models. Provided by Fireworks AI, Inc.: [Terms of Service](https://fireworks.ai/terms-of-service), [Privacy Policy](https://fireworks.ai/privacy-policy).
+* **xAI (Grok)** (`https://api.x.ai/v1`) — OpenAI-compatible API for Grok text, vision, and image models. Provided by xAI: [Terms of Service](https://x.ai/legal/terms-of-service), [Privacy Policy](https://x.ai/legal/privacy-policy).
+* **Local / Self-Hosted Servers (Ollama, LM Studio) & Custom Endpoints** — Connects exclusively to the administrator-specified local or custom Base URL. Data handling is governed by the terms and privacy policy of that server or provider.
 
 == Installation ==
 
 1. Upload the `openbridge-ai-connector` folder to `/wp-content/plugins/` or install it directly through the WordPress Plugins screen.
 2. Activate the plugin through the **Plugins** menu in WordPress (requires WordPress 7.0+ and PHP 8.1+).
 3. Go to **Settings → OpenBridge AI** and click **+ Add Endpoint**.
-4. Pick a preset (such as **Token Harbor**, **OpenRouter**, **Groq**, or **Ollama**) or enter any custom `/v1` Base URL and API key.
-5. Click **Test Connection & Fetch Models**, then **Save Endpoint**.
-6. Your endpoint now appears in **Settings → Connectors** and is ready for the official WordPress **AI** plugin and any plugin using `wp_ai_client_prompt()`.
+4. Pick a preset (such as **Token Harbor**, **OpenRouter**, **Groq**, or **Ollama**) or enter any custom `/v1` Base URL, then click **Save Endpoint**.
+5. For endpoints that require an API key, open **Settings → Connectors**, locate your new endpoint card, and save your API key there.
+6. Return to **Settings → OpenBridge AI** anytime to test the live connection or pin specific allowed models. Your endpoint is now ready for the official WordPress **AI** plugin and any plugin using `wp_ai_client_prompt()`.
 
 == Frequently Asked Questions ==
 
@@ -52,17 +62,17 @@ This plugin connects your WordPress site to external (or self-hosted) OpenAI-com
 
 Yes. OpenBridge supports up to 5 simultaneous, independently configured OpenAI-compatible endpoints. Each enabled endpoint registers as its own connector in **Settings → Connectors**.
 
+= Where are my API keys stored? =
+
+API keys are entered, stored, masked, and managed natively by WordPress Core under **Settings → Connectors** (or via WordPress's `{CONNECTOR_ID}_API_KEY` environment variable / `wp-config.php` constant convention, such as `TOKEN_HARBOR_API_KEY`). OpenBridge never reads or stores raw API keys directly.
+
 = Does this work with local Ollama or LM Studio without an API key? =
 
 Yes. Pick the **Ollama (Local)** or **LM Studio (Local)** preset (or set Endpoint Type to **Local / Self-Hosted Server** and uncheck **Requires API key**). OpenBridge safely allowlists only that exact local host and port for WordPress HTTP requests.
 
-= Can I store API keys in environment variables or wp-config.php? =
+= What if I want to restrict WordPress to specific models (or my endpoint omits /v1/models)? =
 
-Yes. Every endpoint automatically supports WordPress 7.0's `{CONNECTOR_ID}_API_KEY` environment variable and PHP constant naming convention (for example, `TOKEN_HARBOR_API_KEY`).
-
-= What if my gateway does not implement /v1/models? =
-
-Open the **Optional: Manual / Pinned Model IDs** section in the endpoint editor and enter your text, image, or embedding model IDs manually.
+Open the **Allowed / Pinned Model IDs** section in the endpoint editor and enter your allowed text, image, or embedding model IDs (or click discovered model chips after running **Test Connection & Fetch Models**).
 
 == Changelog ==
 

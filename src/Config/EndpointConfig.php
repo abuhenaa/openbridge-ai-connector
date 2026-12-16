@@ -55,27 +55,14 @@ final class EndpointConfig {
 	) {}
 
 	/**
-	 * Return the WordPress 7.0 native Connectors option name for this endpoint's API key.
+	 * Return the normalized provider ID (hyphens mapped to underscores) for collision checks.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @return string Option name.
+	 * @return string Normalized identifier.
 	 */
-	public function get_api_key_option_name(): string {
-		$sanitized = str_replace( '-', '_', $this->id );
-		return "connectors_ai_{$sanitized}_api_key";
-	}
-
-	/**
-	 * Return the WordPress 7.0 native environment variable / PHP constant name for this endpoint's API key.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return string Constant / environment variable name.
-	 */
-	public function get_api_key_env_name(): string {
-		$sanitized = str_replace( '-', '_', $this->id );
-		return strtoupper( (string) preg_replace( '/([a-z])([A-Z])/', '$1_$2', $sanitized ) ) . '_API_KEY';
+	public function get_normalized_id(): string {
+		return str_replace( '-', '_', $this->id );
 	}
 
 	/**

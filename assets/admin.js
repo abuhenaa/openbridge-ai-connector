@@ -12,9 +12,9 @@
 	const presets = Array.isArray( config.presets ) ? config.presets : [];
 	const maxSlots = Number( config.maxSlots || 5 );
 	const restPath = config.restPath || '/openbridge-ai-connector/v1/endpoints';
+	const connectorsUrl = config.connectorsUrl || 'options-connectors.php';
 
 	let activePreset = 'custom';
-	let clearKeyRequested = false;
 
 	const elList = document.getElementById( 'openbridge-endpoint-list' );
 	const elCounter = document.getElementById( 'openbridge-slot-counter' );
@@ -29,8 +29,6 @@
 	const elSaveBtn = document.getElementById( 'openbridge-save-btn' );
 	const elTestResult = document.getElementById( 'openbridge-test-result' );
 	const elModelsDetails = document.getElementById( 'openbridge-models-details' );
-	const elClearKeyBtn = document.getElementById( 'openbridge-clear-key-btn' );
-	const elApiKeyHelp = document.getElementById( 'openbridge-api-key-help' );
 
 	const fields = {
 		slot: document.getElementById( 'openbridge-slot' ),
@@ -43,7 +41,7 @@
 		requiresApiKey: document.getElementById( 'openbridge-requires-api-key' ),
 		supportsVision: document.getElementById( 'openbridge-supports-vision' ),
 		enabled: document.getElementById( 'openbridge-enabled' ),
-		apiKey: document.getElementById( 'openbridge-api-key' ),
+		testApiKey: document.getElementById( 'openbridge-test-api-key' ),
 		manualText: document.getElementById( 'openbridge-manual-text' ),
 		manualImage: document.getElementById( 'openbridge-manual-image' ),
 		manualEmbedding: document.getElementById( 'openbridge-manual-embedding' ),
@@ -106,28 +104,27 @@
 			.map( ( ep ) => {
 				let badgeClass = 'is-off';
 				let badgeLabel = __( 'Disabled', 'openbridge-ai-connector' );
+				let statusNote = __( 'Disabled in WordPress AI Client', 'openbridge-ai-connector' );
+
 				if ( ep.enabled ) {
-					if ( ep.is_ready ) {
+					if ( ep.is_connected ) {
 						badgeClass = 'is-ready';
-						badgeLabel = ep.requires_api_key
-							? __( 'Ready (API Key Set)', 'openbridge-ai-connector' )
-							: __( 'Ready (Keyless)', 'openbridge-ai-connector' );
+						badgeLabel = __( 'Connected', 'openbridge-ai-connector' );
+						statusNote = __( 'Connected via WordPress Connectors', 'openbridge-ai-connector' );
+					} else if ( ! ep.requires_api_key ) {
+						badgeClass = 'is-ready';
+						badgeLabel = __( 'Ready (Keyless)', 'openbridge-ai-connector' );
+						statusNote = __( 'No API key required', 'openbridge-ai-connector' );
 					} else {
 						badgeClass = 'is-warn';
-						badgeLabel = __( 'Needs API Key', 'openbridge-ai-connector' );
+						badgeLabel = __( 'Configure Key in Connectors', 'openbridge-ai-connector' );
+						statusNote = __( 'Set API key in Settings → Connectors', 'openbridge-ai-connector' );
 					}
 				}
 
-				const keyInfo = ep.api_key && ep.api_key.has_key
-					? sprintf(
-						/* translators: 1: masked key, 2: key source */
-						__( 'Key: %1$s (%2$s)', 'openbridge-ai-connector' ),
-						ep.api_key.masked,
-						ep.api_key.source
-					)
-					: ( ep.requires_api_key
-						? __( 'No API key saved yet', 'openbridge-ai-connector' )
-						: __( 'No API key required', 'openbridge-ai-connector' ) );
+				const connectorsLink = ep.requires_api_key && ep.enabled
+					? '<a class="button" href="' + escapeHtml( connectorsUrl ) + '">' + escapeHtml( __( 'Manage API Key', 'openbridge-ai-connector' ) ) + '</a>'
+					: '';
 
 				return (
 					'<div class="openbridge-endpoint-card" data-slot="' + Number( ep.slot ) + '">' +
@@ -140,10 +137,11 @@
 							'<div class="openbridge-endpoint-url">' + escapeHtml( ep.base_url ) + '</div>' +
 							'<div class="openbridge-endpoint-sub">' +
 								'ID: <code>' + escapeHtml( ep.id ) + '</code> &middot; ' +
-								escapeHtml( keyInfo ) +
+								escapeHtml( statusNote ) +
 							'</div>' +
 						'</div>' +
 						'<div class="openbridge-endpoint-actions">' +
+							connectorsLink +
 							'<button type="button" class="button" data-action="edit" data-slot="' + Number( ep.slot ) + '">' + escapeHtml( __( 'Edit', 'openbridge-ai-connector' ) ) + '</button>' +
 							'<button type="button" class="button button-link-delete" data-action="delete" data-slot="' + Number( ep.slot ) + '">' + escapeHtml( __( 'Delete', 'openbridge-ai-connector' ) ) + '</button>' +
 						'</div>' +
@@ -185,8 +183,8 @@
 			fields.supportsVision.checked = Boolean( preset.supports_vision );
 		}
 
-		if ( preset.key_placeholder ) {
-			fields.apiKey.placeholder = preset.key_placeholder;
+		if ( fields.testApiKey && preset.key_placeholder ) {
+			fields.testApiKey.placeholder = preset.key_placeholder;
 		}
 	}
 
@@ -194,12 +192,11 @@
 		hideNotice();
 		elTestResult.hidden = true;
 		elTestResult.innerHTML = '';
-		clearKeyRequested = false;
 
 		fields.slot.value = String( slot );
-		fields.apiKey.value = '';
-		fields.apiKey.disabled = false;
-		elClearKeyBtn.hidden = true;
+		if ( fields.testApiKey ) {
+			fields.testApiKey.value = '';
+		}
 
 		if ( existing ) {
 			elEditorHeading.textContent = sprintf(
@@ -230,33 +227,6 @@
 					( manual.embedding && manual.embedding.length )
 				);
 			}
-
-			const keyInfo = existing.api_key || {};
-			if ( keyInfo.source === 'env' || keyInfo.source === 'constant' ) {
-				fields.apiKey.disabled = true;
-				fields.apiKey.placeholder = keyInfo.masked || '••••••••••••••••';
-				elApiKeyHelp.textContent = sprintf(
-					/* translators: 1: env/constant name, 2: source type */
-					__( 'Configured via %1$s (%2$s). Update or unset it in your environment/wp-config.php to manage it here.', 'openbridge-ai-connector' ),
-					keyInfo.env_name || '',
-					keyInfo.source
-				);
-			} else if ( keyInfo.has_key ) {
-				fields.apiKey.placeholder = keyInfo.masked || '••••••••••••••••';
-				elClearKeyBtn.hidden = false;
-				elApiKeyHelp.textContent = sprintf(
-					/* translators: %s: masked key */
-					__( 'A key is saved (%s) and synced with Settings → Connectors. Leave blank to keep it, or enter a new key to replace it.', 'openbridge-ai-connector' ),
-					keyInfo.masked || ''
-				);
-			} else {
-				fields.apiKey.placeholder = 'thk_live_...';
-				elApiKeyHelp.textContent = sprintf(
-					/* translators: %s: env variable name */
-					__( 'Stored in WordPress native Connectors option (or set %s as an environment variable / constant).', 'openbridge-ai-connector' ),
-					keyInfo.env_name || 'PROVIDER_API_KEY'
-				);
-			}
 		} else {
 			elEditorHeading.textContent = sprintf(
 				/* translators: %d: slot number */
@@ -268,8 +238,10 @@
 			fields.manualText.value = '';
 			fields.manualImage.value = '';
 			fields.manualEmbedding.value = '';
+			if ( elModelsDetails ) {
+				elModelsDetails.open = false;
+			}
 			applyPreset( 'token-harbor' );
-			elApiKeyHelp.textContent = __( 'Stored securely in WordPress Connectors settings and synced automatically.', 'openbridge-ai-connector' );
 		}
 
 		renderPresets();
@@ -294,8 +266,6 @@
 			requires_api_key: fields.requiresApiKey.checked,
 			supports_vision: fields.supportsVision.checked,
 			enabled: fields.enabled.checked,
-			api_key: fields.apiKey.disabled ? '' : fields.apiKey.value.trim(),
-			clear_api_key: clearKeyRequested,
 			manual_models: {
 				text: fields.manualText.value,
 				image: fields.manualImage.value,
@@ -326,14 +296,6 @@
 		}
 	} );
 
-	elClearKeyBtn.addEventListener( 'click', () => {
-		clearKeyRequested = true;
-		fields.apiKey.value = '';
-		fields.apiKey.placeholder = __( 'Will be removed on save', 'openbridge-ai-connector' );
-		elClearKeyBtn.hidden = true;
-		elApiKeyHelp.textContent = __( 'Saved API key will be deleted when you click Save Endpoint.', 'openbridge-ai-connector' );
-	} );
-
 	elList.addEventListener( 'click', async ( event ) => {
 		const btn = event.target.closest( '[data-action]' );
 		if ( ! btn ) {
@@ -352,7 +314,7 @@
 			const confirmed = window.confirm(
 				sprintf(
 					/* translators: %s: endpoint name */
-					__( 'Delete endpoint "%s" and remove its saved API key?', 'openbridge-ai-connector' ),
+					__( 'Delete endpoint "%s"? (If an API key was saved in Settings → Connectors, you can manage or remove it there.)', 'openbridge-ai-connector' ),
 					target.name
 				)
 			);
@@ -390,7 +352,7 @@
 					slot: payload.slot,
 					base_url: payload.base_url,
 					provider_type: payload.provider_type,
-					api_key: payload.api_key,
+					test_api_key: fields.testApiKey ? fields.testApiKey.value.trim() : '',
 				},
 			} );
 

@@ -126,11 +126,9 @@ abstract class AbstractCompatibleEndpointProvider extends AbstractApiProvider {
 			);
 		}
 
-		// Pre-attach optional auth for keyless local servers (e.g., Ollama / LM Studio).
+		// Pre-attach keyless auth for local/self-hosted servers that do not require an API key.
 		if ( ! $config->requires_api_key && $model instanceof WithRequestAuthenticationInterface ) {
-			$model->setRequestAuthentication(
-				new OptionalApiKeyAuthentication( EndpointStore::resolve_api_key( $config ) )
-			);
+			$model->setRequestAuthentication( new OptionalApiKeyAuthentication() );
 		}
 
 		return $model;
@@ -197,9 +195,7 @@ abstract class AbstractCompatibleEndpointProvider extends AbstractApiProvider {
 		$directory = new CompatibleModelMetadataDirectory( $config );
 
 		if ( ! $config->requires_api_key ) {
-			$directory->setRequestAuthentication(
-				new OptionalApiKeyAuthentication( EndpointStore::resolve_api_key( $config ) )
-			);
+			$directory->setRequestAuthentication( new OptionalApiKeyAuthentication() );
 		}
 
 		return $directory;

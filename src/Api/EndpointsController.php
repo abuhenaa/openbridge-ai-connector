@@ -16,6 +16,9 @@ use OpenBridgeAiConnector\Config\EndpointStore;
 use OpenBridgeAiConnector\Config\PresetCatalog;
 use OpenBridgeAiConnector\Http\LocalHostGuard;
 use OpenBridgeAiConnector\Metadata\CompatibleModelMetadataDirectory;
+use Throwable;
+use WordPress\AiClient\AiClient;
+use WordPress\AiClient\Providers\Models\DTO\ModelMetadata;
 use WP_Error;
 use WP_REST_Controller;
 use WP_REST_Request;
@@ -28,6 +31,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * REST endpoints for listing, saving, deleting, and testing OpenAI-compatible endpoints.
+ *
+ * Never reads, writes, or deletes WordPress Core connector API key options;
+ * credentials are managed natively in Settings -> Connectors and queried via
+ * WordPress's `AiClient::defaultRegistry()`.
  *
  * @since 1.0.0
  */
@@ -161,7 +168,7 @@ final class EndpointsController extends WP_REST_Controller {
 	}
 
 	/**
-	 * Create or update an endpoint in a specific slot (1..5).
+	 * Create or update an endpoint in a specific slot (1..N).
 	 *
 	 * @since 1.0.0
 	 *
@@ -188,32 +195,22 @@ final class EndpointsController extends WP_REST_Controller {
 			);
 		}
 
-		$key_status    = EndpointStore::get_api_key_status( $config );
-		$is_external   = in_array( $key_status['source'], array( 'env', 'constant' ), true );
-		$clear_api_key = ! empty( $body['clear_api_key'] );
-		$submitted_key = isset( $body['api_key'] ) && is_string( $body['api_key'] )
-			? sanitize_text_field( trim( $body['api_key'] ) )
-			: '';
-
-		if ( ! $is_external ) {
-			if ( $clear_api_key ) {
-				delete_option( $config->get_api_key_option_name() );
-			} elseif ( '' !== $submitted_key ) {
-				update_option( $config->get_api_key_option_name(), $submitted_key, false );
-			}
-		}
+		$formatted = self::format_endpoint_for_response( $config );
+		$message   = ( $config->requires_api_key && empty( $formatted['is_connected'] ) )
+			? __( 'Endpoint saved! Next, open Settings → Connectors to add or manage its API key.', 'openbridge-ai-connector' )
+			: __( 'Endpoint saved. It is now available in Settings → Connectors and the WordPress AI Client.', 'openbridge-ai-connector' );
 
 		return new WP_REST_Response(
 			array(
-				'endpoint' => self::format_endpoint_for_response( $config ),
-				'message'  => __( 'Endpoint saved. It is now available in Settings → Connectors and the WordPress AI Client.', 'openbridge-ai-connector' ),
+				'endpoint' => $formatted,
+				'message'  => $message,
 			),
 			200
 		);
 	}
 
 	/**
-	 * Delete an endpoint slot and its stored key.
+	 * Delete an endpoint slot (does not alter WordPress Core connector credentials).
 	 *
 	 * @since 1.0.0
 	 *
@@ -242,6 +239,11 @@ final class EndpointsController extends WP_REST_Controller {
 
 	/**
 	 * Perform a live connection & model discovery test against an OpenAI-compatible endpoint.
+	 *
+	 * For saved endpoints tested without a temporary key, delegates directly to
+	 * WordPress 7.0's `AiClient::defaultRegistry()` so stored credentials are never
+	 * read directly by this plugin. For unsaved endpoints or pre-save tests, uses
+	 * only the request-scoped URL and optional ephemeral `test_api_key`.
 	 *
 	 * @since 1.0.0
 	 *
@@ -276,19 +278,30 @@ final class EndpointsController extends WP_REST_Controller {
 			);
 		}
 
-		$api_key = isset( $body['api_key'] ) && is_string( $body['api_key'] )
-			? sanitize_text_field( trim( $body['api_key'] ) )
+		$ephemeral_key = isset( $body['test_api_key'] ) && is_string( $body['test_api_key'] )
+			? sanitize_text_field( trim( $body['test_api_key'] ) )
 			: '';
 
-		if ( '' === $api_key && null !== $saved_config ) {
-			$api_key = EndpointStore::resolve_api_key( $saved_config );
+		// Path A: Test an already-saved, registered provider via WordPress Core's AI Client.
+		if (
+			'' === $ephemeral_key
+			&& null !== $saved_config
+			&& $saved_config->enabled
+			&& $saved_config->base_url === $base_url
+			&& class_exists( AiClient::class )
+		) {
+			$registry = AiClient::defaultRegistry();
+			if ( $registry->hasProvider( $saved_config->id ) ) {
+				return $this->test_via_ai_client( $saved_config->id );
+			}
 		}
 
+		// Path B: Pre-save or ephemeral test using only request-scoped URL and optional one-time test key.
 		$headers = array(
 			'Accept' => 'application/json',
 		);
-		if ( '' !== $api_key ) {
-			$headers['Authorization'] = 'Bearer ' . $api_key;
+		if ( '' !== $ephemeral_key ) {
+			$headers['Authorization'] = 'Bearer ' . $ephemeral_key;
 		}
 
 		$models_url  = $base_url . '/models';
@@ -323,29 +336,14 @@ final class EndpointsController extends WP_REST_Controller {
 		$latency_ms = (int) round( ( microtime( true ) - $started_at ) * 1000 );
 
 		if ( is_wp_error( $response ) ) {
-			return new WP_REST_Response(
-				array(
-					'ok'          => false,
-					'status_code' => 0,
-					'latency_ms'  => $latency_ms,
-					'message'     => sprintf(
-						/* translators: %s: WP_Error message */
-						__( 'Connection failed: %s', 'openbridge-ai-connector' ),
-						$response->get_error_message()
-					),
-					'counts'      => array(
-						'total'     => 0,
-						'text'      => 0,
-						'image'     => 0,
-						'embedding' => 0,
-					),
-					'models'      => array(
-						'text'      => array(),
-						'image'     => array(),
-						'embedding' => array(),
-					),
+			return self::build_test_error_response(
+				sprintf(
+					/* translators: %s: WP_Error message */
+					__( 'Connection failed: %s', 'openbridge-ai-connector' ),
+					$response->get_error_message()
 				),
-				200
+				0,
+				$latency_ms
 			);
 		}
 
@@ -378,26 +376,7 @@ final class EndpointsController extends WP_REST_Controller {
 					$status_code
 				);
 
-			return new WP_REST_Response(
-				array(
-					'ok'          => false,
-					'status_code' => $status_code,
-					'latency_ms'  => $latency_ms,
-					'message'     => $message,
-					'counts'      => array(
-						'total'     => 0,
-						'text'      => 0,
-						'image'     => 0,
-						'embedding' => 0,
-					),
-					'models'      => array(
-						'text'      => array(),
-						'image'     => array(),
-						'embedding' => array(),
-					),
-				),
-				200
-			);
+			return self::build_test_error_response( $message, $status_code, $latency_ms );
 		}
 
 		$rows = array();
@@ -407,6 +386,111 @@ final class EndpointsController extends WP_REST_Controller {
 			$rows = $decoded;
 		}
 
+		$model_ids = array();
+		foreach ( $rows as $row ) {
+			if ( is_array( $row ) && ! empty( $row['id'] ) && is_string( $row['id'] ) ) {
+				$model_ids[] = trim( $row['id'] );
+			}
+		}
+
+		return self::build_test_success_response( $model_ids, $status_code, $latency_ms );
+	}
+
+	/**
+	 * Format an EndpointConfig with live WordPress AI Client connection status.
+	 *
+	 * Uses only public WordPress AI Client APIs and never reads raw API keys.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param EndpointConfig $config Endpoint configuration.
+	 * @return array<string, mixed>
+	 */
+	public static function format_endpoint_for_response( EndpointConfig $config ): array {
+		$is_registered = false;
+		$is_connected  = false;
+
+		if ( $config->enabled && class_exists( AiClient::class ) ) {
+			try {
+				$registry      = AiClient::defaultRegistry();
+				$is_registered = $registry->hasProvider( $config->id );
+				if ( $is_registered ) {
+					$is_connected = $registry->isProviderConfigured( $config->id );
+				}
+			} catch ( Throwable $e ) {
+				$is_connected = false;
+			}
+		}
+
+		$data                  = $config->to_array();
+		$data['is_registered'] = $is_registered;
+		$data['is_connected']  = $is_connected;
+		$data['is_ready']      = $config->enabled && ( ! $config->requires_api_key || $is_connected );
+
+		return $data;
+	}
+
+	/**
+	 * Run a live model discovery check through WordPress Core's AiClient registry.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $provider_id Registered provider ID.
+	 * @return WP_REST_Response
+	 */
+	private function test_via_ai_client( string $provider_id ): WP_REST_Response {
+		$started_at = microtime( true );
+
+		try {
+			$registry       = AiClient::defaultRegistry();
+			$provider_class = $registry->getProviderClassName( $provider_id );
+			$directory      = $provider_class::modelMetadataDirectory();
+
+			if ( $directory instanceof CompatibleModelMetadataDirectory ) {
+				$models = $directory->discover_live_models();
+			} else {
+				$models = $directory->listModelMetadata();
+			}
+
+			$latency_ms = (int) round( ( microtime( true ) - $started_at ) * 1000 );
+			$model_ids  = array();
+
+			foreach ( $models as $model ) {
+				if ( $model instanceof ModelMetadata ) {
+					$model_ids[] = $model->getId();
+				}
+			}
+
+			return self::build_test_success_response( $model_ids, 200, $latency_ms );
+		} catch ( Throwable $e ) {
+			$latency_ms = (int) round( ( microtime( true ) - $started_at ) * 1000 );
+			$raw_msg    = $e->getMessage();
+
+			if ( str_contains( $raw_msg, 'RequestAuthenticationInterface' ) ) {
+				$message = __( 'No API key is configured for this connector yet. Open Settings → Connectors to save your API key, or enter a one-time Test API Key above.', 'openbridge-ai-connector' );
+			} else {
+				$message = sprintf(
+					/* translators: %s: error message returned by the AI Client */
+					__( 'Connection test failed: %s', 'openbridge-ai-connector' ),
+					$raw_msg
+				);
+			}
+
+			return self::build_test_error_response( $message, (int) $e->getCode(), $latency_ms );
+		}
+	}
+
+	/**
+	 * Build a standardized successful test-connection REST response.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array<int, string> $model_ids   Discovered model IDs.
+	 * @param int                $status_code HTTP status code.
+	 * @param int                $latency_ms  Request duration in milliseconds.
+	 * @return WP_REST_Response
+	 */
+	private static function build_test_success_response( array $model_ids, int $status_code, int $latency_ms ): WP_REST_Response {
 		$grouped = array(
 			'text'      => array(),
 			'image'     => array(),
@@ -414,11 +498,8 @@ final class EndpointsController extends WP_REST_Controller {
 		);
 		$seen    = array();
 
-		foreach ( $rows as $row ) {
-			if ( ! is_array( $row ) || empty( $row['id'] ) || ! is_string( $row['id'] ) ) {
-				continue;
-			}
-			$model_id = trim( $row['id'] );
+		foreach ( $model_ids as $raw_id ) {
+			$model_id = trim( $raw_id );
 			if ( '' === $model_id || isset( $seen[ $model_id ] ) ) {
 				continue;
 			}
@@ -462,18 +543,35 @@ final class EndpointsController extends WP_REST_Controller {
 	}
 
 	/**
-	 * Format an EndpointConfig with masked key status for REST responses.
+	 * Build a standardized failed test-connection REST response.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param EndpointConfig $config Endpoint configuration.
-	 * @return array<string, mixed>
+	 * @param string $message     Human-readable error message.
+	 * @param int    $status_code HTTP status code or 0.
+	 * @param int    $latency_ms  Request duration in milliseconds.
+	 * @return WP_REST_Response
 	 */
-	public static function format_endpoint_for_response( EndpointConfig $config ): array {
-		$data             = $config->to_array();
-		$data['api_key']  = EndpointStore::get_api_key_status( $config );
-		$data['is_ready'] = $config->enabled && ( ! $config->requires_api_key || $data['api_key']['has_key'] );
-
-		return $data;
+	private static function build_test_error_response( string $message, int $status_code, int $latency_ms ): WP_REST_Response {
+		return new WP_REST_Response(
+			array(
+				'ok'          => false,
+				'status_code' => $status_code,
+				'latency_ms'  => $latency_ms,
+				'message'     => $message,
+				'counts'      => array(
+					'total'     => 0,
+					'text'      => 0,
+					'image'     => 0,
+					'embedding' => 0,
+				),
+				'models'      => array(
+					'text'      => array(),
+					'image'     => array(),
+					'embedding' => array(),
+				),
+			),
+			200
+		);
 	}
 }

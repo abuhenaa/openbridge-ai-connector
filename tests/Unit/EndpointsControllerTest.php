@@ -11,7 +11,6 @@ namespace OpenBridgeAiConnector\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use OpenBridgeAiConnector\Api\EndpointsController;
-use OpenBridgeAiConnector\Config\EndpointStore;
 use OpenBridgeAiConnector\Tests\TestCase;
 use WP_Error;
 use WP_REST_Request;
@@ -28,7 +27,7 @@ final class EndpointsControllerTest extends TestCase {
 		$this->assertSame( 'openbridge_forbidden', $result->get_error_code() );
 	}
 
-	public function test_save_item_stores_masked_api_key_in_native_connector_option(): void {
+	public function test_save_item_never_writes_or_reads_core_connector_api_key_options(): void {
 		$controller = new EndpointsController();
 		$request    = new WP_REST_Request(
 			array( 'slot' => 1 ),
@@ -39,7 +38,7 @@ final class EndpointsControllerTest extends TestCase {
 				'base_url'         => 'https://tokenharbor.ai/v1',
 				'provider_type'    => 'cloud',
 				'requires_api_key' => true,
-				'api_key'          => 'thk_live_abcdefghijklmnop1234',
+				'api_key'          => 'thk_live_should_never_be_written',
 			)
 		);
 
@@ -47,12 +46,12 @@ final class EndpointsControllerTest extends TestCase {
 		$this->assertSame( 200, $response->get_status() );
 
 		$data = $response->get_data();
-		$this->assertSame( 'thk_live_abcdefghijklmnop1234', $this->options['connectors_ai_token_harbor_api_key'] );
-		$this->assertStringEndsWith( '1234', $data['endpoint']['api_key']['masked'] );
-		$this->assertStringNotContainsString( 'thk_live_', $data['endpoint']['api_key']['masked'] );
+		$this->assertArrayNotHasKey( 'connectors_ai_token_harbor_api_key', $this->options );
+		$this->assertArrayNotHasKey( 'api_key', $data['endpoint'] );
+		$this->assertSame( 'token-harbor', $data['endpoint']['id'] );
 	}
 
-	public function test_test_connection_returns_grouped_model_counts(): void {
+	public function test_test_connection_returns_grouped_model_counts_without_saving_ephemeral_key(): void {
 		Functions\expect( 'wp_safe_remote_get' )
 			->once()
 			->andReturn(
@@ -79,7 +78,7 @@ final class EndpointsControllerTest extends TestCase {
 			array(
 				'base_url'      => 'https://tokenharbor.ai/v1',
 				'provider_type' => 'cloud',
-				'api_key'       => 'thk_live_test_key',
+				'test_api_key'  => 'thk_live_ephemeral_key',
 			)
 		);
 
@@ -91,5 +90,7 @@ final class EndpointsControllerTest extends TestCase {
 		$this->assertSame( 2, $data['counts']['text'] );
 		$this->assertSame( 1, $data['counts']['image'] );
 		$this->assertSame( 1, $data['counts']['embedding'] );
+		$this->assertEmpty( $this->options );
 	}
 }
+

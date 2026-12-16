@@ -31,12 +31,10 @@ final class LocalHostGuardTest extends TestCase {
 			LocalHostGuard::allow_configured_local_servers( false, 'localhost', 'http://localhost:11434/v1/chat/completions' )
 		);
 
-		// Different port on localhost must stay blocked.
 		$this->assertFalse(
 			LocalHostGuard::allow_configured_local_servers( false, 'localhost', 'http://localhost:6379/' )
 		);
 
-		// Arbitrary internal IP must stay blocked.
 		$this->assertFalse(
 			LocalHostGuard::allow_configured_local_servers( false, '169.254.169.254', 'http://169.254.169.254/latest/meta-data/' )
 		);

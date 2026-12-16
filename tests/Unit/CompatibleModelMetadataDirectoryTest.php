@@ -76,11 +76,9 @@ final class CompatibleModelMetadataDirectoryTest extends TestCase {
 		$models = $dir->listModelMetadata();
 		$ids    = array_map( static fn( $m ): string => $m->getId(), $models );
 
-		// Pinned text model must come FIRST and exclude unpinned frontier text models.
 		$this->assertSame( 'deepseek-v4-flash', $ids[0] );
 		$this->assertNotContains( 'claude-sonnet-4.6', $ids );
 		$this->assertNotContains( 'gpt-4o', $ids );
-		// Non-pinned capabilities remain auto-discovered.
 		$this->assertContains( 'gpt-image-1', $ids );
 		$this->assertContains( 'text-embedding-3-small', $ids );
 		$this->assertNotContains( 'whisper-1', $ids );

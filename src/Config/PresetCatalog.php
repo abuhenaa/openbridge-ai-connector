@@ -35,7 +35,7 @@ final class PresetCatalog {
 				'id'               => 'token-harbor',
 				'name'             => 'Token Harbor',
 				'description'      => __( 'Multi-model AI gateway via Token Harbor OpenAI-compatible API.', 'openbridge-ai-connector' ),
-				'base_url'         => 'https://tokenharbor.ai/v1',
+				'base_url'         => 'https://tokenharbor.ai/v1', // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Preset URL registered with the WordPress AI Client.
 				'provider_type'    => 'cloud',
 				'requires_api_key' => true,
 				'supports_vision'  => true,
@@ -83,11 +83,11 @@ final class PresetCatalog {
 				'id'               => 'together',
 				'name'             => 'Together AI',
 				'description'      => __( 'Open-source text, vision, image, and embedding models via Together AI.', 'openbridge-ai-connector' ),
-				'base_url'         => 'https://api.together.xyz/v1',
+				'base_url'         => 'https://api.together.xyz/v1', // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Preset URL registered with the WordPress AI Client.
 				'provider_type'    => 'cloud',
 				'requires_api_key' => true,
 				'supports_vision'  => true,
-				'credentials_url'  => 'https://api.together.xyz/settings/api-keys',
+				'credentials_url'  => 'https://api.together.xyz/settings/api-keys', // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Help link for API key setup in Settings -> Connectors.
 				'key_placeholder'  => 'tgp_v1_...',
 			),
 			'fireworks'    => array(
@@ -95,7 +95,7 @@ final class PresetCatalog {
 				'id'               => 'fireworks',
 				'name'             => 'Fireworks AI',
 				'description'      => __( 'Fast serverless inference for open models via Fireworks AI.', 'openbridge-ai-connector' ),
-				'base_url'         => 'https://api.fireworks.ai/inference/v1',
+				'base_url'         => 'https://api.fireworks.ai/inference/v1', // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Preset URL registered with the WordPress AI Client.
 				'provider_type'    => 'cloud',
 				'requires_api_key' => true,
 				'supports_vision'  => true,

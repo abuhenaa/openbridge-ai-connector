@@ -143,6 +143,20 @@ final class CompatibleModelMetadataDirectory extends AbstractOpenAiCompatibleMod
 	}
 
 	/**
+	 * Query the endpoint's `/models` list live (uncached and unpinned) using the
+	 * authentication and HTTP transporter already injected by the WordPress AI Client.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string, ModelMetadata> Map of discovered model ID to ModelMetadata.
+	 * @throws ResponseException On HTTP or invalid response payload errors.
+	 * @throws ClientException   On HTTP client/auth errors.
+	 */
+	public function discover_live_models(): array {
+		return parent::sendListModelsRequest();
+	}
+
+	/**
 	 * Fetch models from `/models` and apply per-capability manual model pinning.
 	 *
 	 * When an administrator specifies pinned/allowed model IDs for a capability

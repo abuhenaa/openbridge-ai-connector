@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace OpenBridgeAiConnector\Config;
 
 use InvalidArgumentException;
+use WordPress\AiClient\AiClient;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -19,9 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Persistence and validation layer for the 5 OpenBridge endpoint slots.
  *
- * Stores endpoint metadata in a single non-autoloaded option (`openbridge_endpoints`),
- * while storing API keys exclusively in WordPress 7.0's native connector option
- * (`connectors_ai_{sanitized_id}_api_key`) so Settings -> Connectors stays 100% synced.
+ * Stores endpoint routing metadata exclusively in a single non-autoloaded option
+ * (`openbridge_endpoints`). API credentials are managed solely by WordPress 7.0
+ * Core via Settings -> Connectors and are never read, written, or deleted here.
  *
  * @since 1.0.0
  */
@@ -46,6 +47,20 @@ final class EndpointStore {
 	public const MAX_SLOTS = 5;
 
 	/**
+	 * Core WordPress connector/provider IDs that must never be hijacked.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @var list<string>
+	 */
+	private const RESERVED_IDS = array(
+		'openai',
+		'anthropic',
+		'google',
+		'akismet',
+	);
+
+	/**
 	 * Return the active maximum slot limit (filterable by extensions).
 	 *
 	 * @since 1.0.0
@@ -65,21 +80,7 @@ final class EndpointStore {
 	}
 
 	/**
-	 * Core WordPress connector/provider IDs that must never be hijacked.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @var list<string>
-	 */
-	private const RESERVED_IDS = array(
-		'openai',
-		'anthropic',
-		'google',
-		'akismet',
-	);
-
-	/**
-	 * Return all saved endpoint configurations keyed by slot number (1..5).
+	 * Return all saved endpoint configurations keyed by slot number (1..N).
 	 *
 	 * @since 1.0.0
 	 *
@@ -128,7 +129,7 @@ final class EndpointStore {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param int $slot Slot number (1..5).
+	 * @param int $slot Slot number (1..N).
 	 * @return EndpointConfig|null Configuration or null if empty.
 	 */
 	public static function get_slot( int $slot ): ?EndpointConfig {
@@ -157,14 +158,18 @@ final class EndpointStore {
 	}
 
 	/**
-	 * Validate and save an endpoint into a slot (1..5).
+	 * Validate and save an endpoint into a slot (1..N).
+	 *
+	 * Enforces normalized ID uniqueness (treating hyphens and underscores as
+	 * equivalent) across all OpenBridge slots, core reserved IDs, and any other
+	 * registered WordPress connectors or AI Client providers.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param int                  $slot  Slot number (1-5).
+	 * @param int                  $slot  Slot number (1..N).
 	 * @param array<string, mixed> $input Raw endpoint data.
 	 * @return EndpointConfig Saved configuration.
-	 * @throws InvalidArgumentException On invalid slot, ID, or URL.
+	 * @throws InvalidArgumentException On invalid slot, colliding ID, or invalid URL.
 	 */
 	public static function save_slot( int $slot, array $input ): EndpointConfig {
 		$max_slots = self::get_max_slots();
@@ -204,7 +209,9 @@ final class EndpointStore {
 			);
 		}
 
-		if ( in_array( $id, self::RESERVED_IDS, true ) ) {
+		$normalized_id = self::normalize_id( $id );
+
+		if ( in_array( $normalized_id, self::RESERVED_IDS, true ) ) {
 			throw new InvalidArgumentException(
 				sprintf(
 					/* translators: %s: reserved connector ID */
@@ -215,11 +222,32 @@ final class EndpointStore {
 		}
 
 		foreach ( $existing as $other_slot => $other_config ) {
-			if ( $other_slot !== $slot && $other_config->id === $id ) {
+			if ( $other_slot !== $slot && $other_config->get_normalized_id() === $normalized_id ) {
 				throw new InvalidArgumentException(
 					sprintf(
 						/* translators: %s: duplicate provider ID */
-						esc_html__( 'Provider ID "%s" is already used by another endpoint slot.', 'openbridge-ai-connector' ),
+						esc_html__( 'Provider ID "%s" conflicts with another OpenBridge endpoint slot (hyphens and underscores are treated as equivalent).', 'openbridge-ai-connector' ),
+						esc_html( $id )
+					)
+				);
+			}
+		}
+
+		$own_ids = array();
+		foreach ( $existing as $owned_config ) {
+			$own_ids[ $owned_config->get_normalized_id() ] = true;
+		}
+
+		foreach ( self::get_external_connector_ids() as $external_id ) {
+			$ext_normalized = self::normalize_id( $external_id );
+			if ( isset( $own_ids[ $ext_normalized ] ) ) {
+				continue;
+			}
+			if ( $ext_normalized === $normalized_id ) {
+				throw new InvalidArgumentException(
+					sprintf(
+						/* translators: %s: conflicting external connector ID */
+						esc_html__( 'Provider ID "%s" is already registered by another WordPress connector or AI provider. Please choose a different ID.', 'openbridge-ai-connector' ),
 						esc_html( $id )
 					)
 				);
@@ -279,15 +307,7 @@ final class EndpointStore {
 		$raw[ $slot ] = $config->to_array();
 		update_option( self::OPTION_NAME, $raw, false );
 
-		// If the provider ID was renamed, migrate any DB-stored API key cleanly.
 		if ( null !== $previous && $previous->id !== $config->id ) {
-			$old_opt = $previous->get_api_key_option_name();
-			$new_opt = $config->get_api_key_option_name();
-			$old_key = get_option( $old_opt, '' );
-			if ( is_string( $old_key ) && '' !== $old_key && '' === (string) get_option( $new_opt, '' ) ) {
-				update_option( $new_opt, $old_key, false );
-			}
-			delete_option( $old_opt );
 			self::clear_model_cache( $previous->id );
 		}
 
@@ -307,15 +327,16 @@ final class EndpointStore {
 	}
 
 	/**
-	 * Remove an endpoint slot and clean up its cached models and DB-stored key.
+	 * Remove an endpoint slot and clear its cached model transient.
+	 *
+	 * Does not modify or delete WordPress Core connector credential options.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param int  $slot           Slot number (1..5).
-	 * @param bool $delete_api_key Whether to also delete the DB-stored API key option.
+	 * @param int $slot Slot number (1..N).
 	 * @return bool True if deleted, false if not found.
 	 */
-	public static function delete_slot( int $slot, bool $delete_api_key = true ): bool {
+	public static function delete_slot( int $slot ): bool {
 		if ( $slot < 1 || $slot > self::get_max_slots() ) {
 			return false;
 		}
@@ -331,9 +352,6 @@ final class EndpointStore {
 
 		if ( null !== $existing ) {
 			self::clear_model_cache( $existing->id );
-			if ( $delete_api_key ) {
-				delete_option( $existing->get_api_key_option_name() );
-			}
 
 			/**
 			 * Fires after an OpenBridge endpoint slot is deleted.
@@ -394,102 +412,52 @@ final class EndpointStore {
 	}
 
 	/**
-	 * Resolve API key source ('env' | 'constant' | 'database' | 'none') and masked preview.
+	 * Normalize a provider/connector ID to match WordPress Core's option-name normalization.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param EndpointConfig $config Endpoint configuration.
-	 * @return array{source: string, masked: string, has_key: bool, option_name: string, env_name: string}
+	 * @param string $id Provider or connector ID.
+	 * @return string Normalized lowercase ID with hyphens converted to underscores.
 	 */
-	public static function get_api_key_status( EndpointConfig $config ): array {
-		$option_name = $config->get_api_key_option_name();
-		$env_name    = $config->get_api_key_env_name();
-
-		$env_value = getenv( $env_name );
-		if ( false !== $env_value && '' !== $env_value ) {
-			return array(
-				'source'      => 'env',
-				'masked'      => self::mask_key( (string) $env_value ),
-				'has_key'     => true,
-				'option_name' => $option_name,
-				'env_name'    => $env_name,
-			);
-		}
-
-		if ( defined( $env_name ) ) {
-			$const_value = constant( $env_name );
-			if ( is_string( $const_value ) && '' !== $const_value ) {
-				return array(
-					'source'      => 'constant',
-					'masked'      => self::mask_key( $const_value ),
-					'has_key'     => true,
-					'option_name' => $option_name,
-					'env_name'    => $env_name,
-				);
-			}
-		}
-
-		$db_value = get_option( $option_name, '' );
-		if ( is_string( $db_value ) && '' !== $db_value ) {
-			return array(
-				'source'      => 'database',
-				'masked'      => self::mask_key( $db_value ),
-				'has_key'     => true,
-				'option_name' => $option_name,
-				'env_name'    => $env_name,
-			);
-		}
-
-		return array(
-			'source'      => 'none',
-			'masked'      => '',
-			'has_key'     => false,
-			'option_name' => $option_name,
-			'env_name'    => $env_name,
-		);
+	public static function normalize_id( string $id ): string {
+		return str_replace( '-', '_', strtolower( trim( $id ) ) );
 	}
 
 	/**
-	 * Resolve the actual raw API key for server-side requests (never exposed to browser).
+	 * Collect all currently registered WordPress connector and AI Client provider IDs.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param EndpointConfig $config Endpoint configuration.
-	 * @return string Raw API key or empty string.
+	 * @return list<string>
 	 */
-	public static function resolve_api_key( EndpointConfig $config ): string {
-		$env_name  = $config->get_api_key_env_name();
-		$env_value = getenv( $env_name );
-		if ( false !== $env_value && '' !== $env_value ) {
-			return (string) $env_value;
-		}
+	private static function get_external_connector_ids(): array {
+		$ids = array();
 
-		if ( defined( $env_name ) ) {
-			$const_value = constant( $env_name );
-			if ( is_string( $const_value ) && '' !== $const_value ) {
-				return $const_value;
+		if ( function_exists( 'wp_get_connectors' ) ) {
+			$connectors = wp_get_connectors();
+			if ( is_array( $connectors ) ) {
+				foreach ( array_keys( $connectors ) as $connector_id ) {
+					if ( is_string( $connector_id ) && '' !== $connector_id ) {
+						$ids[ $connector_id ] = true;
+					}
+				}
 			}
 		}
 
-		$db_value = get_option( $config->get_api_key_option_name(), '' );
-		return is_string( $db_value ) ? $db_value : '';
-	}
-
-	/**
-	 * Mask a secret key, preserving at most the last 4 characters.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $key Secret API key.
-	 * @return string Masked key string.
-	 */
-	public static function mask_key( string $key ): string {
-		$len = strlen( $key );
-		if ( $len <= 4 ) {
-			return str_repeat( "\u{2022}", $len );
+		if ( class_exists( AiClient::class ) ) {
+			try {
+				foreach ( AiClient::defaultRegistry()->getRegisteredProviderIds() as $provider_id ) {
+					if ( is_string( $provider_id ) && '' !== $provider_id ) {
+						$ids[ $provider_id ] = true;
+					}
+				}
+			} catch ( \Throwable $e ) {
+				// Ignore registry lookup errors during early bootstrap or isolated tests.
+				unset( $e );
+			}
 		}
 
-		return str_repeat( "\u{2022}", min( $len - 4, 16 ) ) . substr( $key, -4 );
+		return array_keys( $ids );
 	}
 
 	/**

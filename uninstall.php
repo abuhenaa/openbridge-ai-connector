@@ -2,8 +2,9 @@
 /**
  * Uninstall handler for OpenBridge — Connector for OpenAI-Compatible AI.
  *
- * Removes saved endpoint configurations, cached model transients, and DB-stored
- * connector API keys belonging to configured OpenBridge slots.
+ * Removes saved OpenBridge endpoint configurations and cached model transients.
+ * WordPress Core connector credentials in Settings -> Connectors are intentionally
+ * left untouched so no external or user-managed connector keys are affected.
  *
  * @package OpenBridgeAiConnector
  * @since   1.0.0
@@ -23,11 +24,10 @@ if ( is_array( $openbridge_endpoints ) ) {
 			continue;
 		}
 
-		$openbridge_id        = strtolower( (string) preg_replace( '/[^a-z0-9_-]+/i', '-', $openbridge_item['id'] ) );
-		$openbridge_sanitized = str_replace( '-', '_', trim( $openbridge_id, '-_' ) );
+		$openbridge_id = strtolower( (string) preg_replace( '/[^a-z0-9_-]+/i', '-', $openbridge_item['id'] ) );
+		$openbridge_id = trim( $openbridge_id, '-_' );
 
-		if ( '' !== $openbridge_sanitized ) {
-			delete_option( "connectors_ai_{$openbridge_sanitized}_api_key" );
+		if ( '' !== $openbridge_id ) {
 			delete_transient( 'openbridge_models_' . md5( $openbridge_id ) );
 		}
 	}
