@@ -74,6 +74,13 @@ Yes. Pick the **Ollama (Local)** or **LM Studio (Local)** preset (or set Endpoin
 
 Open the **Allowed / Pinned Model IDs** section in the endpoint editor and enter your allowed text, image, or embedding model IDs (or click discovered model chips after running **Test Connection & Fetch Models**).
 
+== Screenshots ==
+
+1. OpenBridge AI endpoint manager with one-click presets for Token Harbor, OpenRouter, Groq, DeepSeek, Ollama, and custom APIs.
+2. Endpoint configuration with live connection test and clickable discovered model chips.
+3. Native WordPress 7.0 Settings → Connectors screen managing API keys securely.
+4. Using an OpenBridge-connected model inside the WordPress AI Workspace.
+
 == Changelog ==
 
 = 1.0.0 =
