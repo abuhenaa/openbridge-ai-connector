@@ -4,7 +4,7 @@ Tags: connector, ai, openai-compatible, llm, ollama
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,19 @@ Mix cloud AI gateways and self-hosted local servers (such as Ollama or LM Studio
   * Embeddings (`/embeddings`).
 * **Live Connection Test & Click-to-Pin Models:** Test connectivity and pin specific allowed models per capability (text, image, or embedding).
 * **SSRF-Safe Local Server Support:** Cloud endpoints require HTTPS; explicitly configured local/self-hosted server endpoints are allowlisted strictly by exact scheme, host, and port.
+
+= Going Further with OpenBridge Pro =
+
+Running AI in production or across client sites? **[OpenBridge Pro](https://openbridge-pro.vercel.app/)** is an optional paid add-on that plugs directly into **Settings → OpenBridge AI** with full gateway controls:
+
+* **20 Simultaneous Endpoint Slots & 16 Presets:** Expand from 5 to 20 slots and unlock enterprise presets for Azure AI Foundry, Cloudflare AI Gateway, LiteLLM Proxy, Mistral, Perplexity, and Cerebras.
+* **Local Token Usage Ledger & Spend Caps:** Track tokens, latency, HTTP status, and estimated USD cost in your own MySQL database (zero prompt text stored), export CSVs, edit per-1M token model rates, and enforce daily or monthly hard caps with email alerts.
+* **Automatic 3-Step Failover & Circuit Breaker:** Automatically retry failed requests (`429`, `5xx`, timeouts, or optional `402`) across up to 3 backup slots with a 60-second cooldown.
+* **Custom Headers, Query Params & Defaults:** Inject gateway auth headers, Azure `api-version` query parameters, and default temperature/max tokens per endpoint.
+* **WordPress Role Access & Model Quotas:** Allowlist specific slots and wildcard model patterns per WordPress role.
+* **Sanitized JSON Config Portability:** Export and import endpoints, spend caps, pricing tables, and role rules between staging and production with zero secrets leaked, plus one-click slot cloning and automatic log pruning.
+
+[Explore OpenBridge Pro plans & live screenshots →](https://openbridge-pro.vercel.app/)
 
 == External services ==
 
@@ -82,6 +95,9 @@ Open the **Allowed / Pinned Model IDs** section in the endpoint editor and enter
 4. Using an OpenBridge-connected model inside the WordPress AI Workspace.
 
 == Changelog ==
+
+= 1.0.1 =
+* Added neutral admin UI extension hooks (`openbridge_admin_tabs`, `openbridge_admin_render_tab`, `openbridge_admin_enqueue_scripts`, `openbridge_endpoint_editor_after_fields`) and dynamic slot count display.
 
 = 1.0.0 =
 * Initial release with 5 simultaneous OpenAI-compatible provider slots, 10 built-in presets, live connection testing, Text/Vision, Image Generation, Embeddings, and native WordPress 7.0 Connectors integration.

@@ -101,4 +101,40 @@ final class Hooks {
 	 * @var string
 	 */
 	public const PROVIDERS_REGISTERED = 'openbridge_providers_registered';
+
+	/**
+	 * Filter: Tabs displayed on the Settings -> OpenBridge AI admin screen.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @var string
+	 */
+	public const ADMIN_TABS = 'openbridge_admin_tabs';
+
+	/**
+	 * Action: Renders custom tab content on the Settings -> OpenBridge AI admin screen.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @var string
+	 */
+	public const ADMIN_RENDER_TAB = 'openbridge_admin_render_tab';
+
+	/**
+	 * Action: Fired after OpenBridge enqueues admin assets for its settings screen.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @var string
+	 */
+	public const ADMIN_ENQUEUE_SCRIPTS = 'openbridge_admin_enqueue_scripts';
+
+	/**
+	 * Action: Renders extra markup inside the endpoint editor form before action buttons.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @var string
+	 */
+	public const ENDPOINT_EDITOR_AFTER_FIELDS = 'openbridge_endpoint_editor_after_fields';
 }

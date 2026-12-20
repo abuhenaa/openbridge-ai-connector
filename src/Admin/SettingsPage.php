@@ -85,6 +85,8 @@ final class SettingsPage {
 			return;
 		}
 
+		$active_tab = self::get_active_tab();
+
 		wp_enqueue_style(
 			'openbridge-ai-connector-admin',
 			OPENBRIDGE_AI_CONNECTOR_URL . 'assets/admin.css',
@@ -92,30 +94,96 @@ final class SettingsPage {
 			OPENBRIDGE_AI_CONNECTOR_VERSION
 		);
 
-		wp_enqueue_script(
-			'openbridge-ai-connector-admin',
-			OPENBRIDGE_AI_CONNECTOR_URL . 'assets/admin.js',
-			array( 'wp-api-fetch', 'wp-i18n' ),
-			OPENBRIDGE_AI_CONNECTOR_VERSION,
-			true
-		);
+		if ( 'endpoints' === $active_tab ) {
+			wp_enqueue_script(
+				'openbridge-ai-connector-admin',
+				OPENBRIDGE_AI_CONNECTOR_URL . 'assets/admin.js',
+				array( 'wp-api-fetch', 'wp-i18n' ),
+				OPENBRIDGE_AI_CONNECTOR_VERSION,
+				true
+			);
 
-		$endpoints = array();
-		foreach ( EndpointStore::all() as $config ) {
-			$endpoints[] = EndpointsController::format_endpoint_for_response( $config );
+			$endpoints = array();
+			foreach ( EndpointStore::all() as $config ) {
+				$endpoints[] = EndpointsController::format_endpoint_for_response( $config );
+			}
+
+			wp_localize_script(
+				'openbridge-ai-connector-admin',
+				'openbridgeAdminData',
+				array(
+					'restPath'      => '/openbridge-ai-connector/v1/endpoints',
+					'maxSlots'      => EndpointStore::get_max_slots(),
+					'connectorsUrl' => admin_url( 'options-connectors.php' ),
+					'presets'       => array_values( PresetCatalog::all() ),
+					'endpoints'     => $endpoints,
+				)
+			);
 		}
 
-		wp_localize_script(
-			'openbridge-ai-connector-admin',
-			'openbridgeAdminData',
-			array(
-				'restPath'      => '/openbridge-ai-connector/v1/endpoints',
-				'maxSlots'      => EndpointStore::get_max_slots(),
-				'connectorsUrl' => admin_url( 'options-connectors.php' ),
-				'presets'       => array_values( PresetCatalog::all() ),
-				'endpoints'     => $endpoints,
-			)
+		/**
+		 * Fires after OpenBridge enqueues assets on the Settings -> OpenBridge AI screen.
+		 *
+		 * @since 1.0.1
+		 *
+		 * @param string $active_tab Currently selected admin tab slug.
+		 * @param string $hook       Current WordPress admin page hook suffix.
+		 */
+		do_action( 'openbridge_admin_enqueue_scripts', $active_tab, $hook );
+	}
+
+	/**
+	 * Return registered tabs for the Settings -> OpenBridge AI screen.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @return array<string, string> Map of tab slug => translated label.
+	 */
+	public static function get_admin_tabs(): array {
+		$default_tabs = array(
+			'endpoints' => __( 'Endpoints', 'openbridge-ai-connector' ),
 		);
+
+		/**
+		 * Filters the tabs registered on the Settings -> OpenBridge AI screen.
+		 *
+		 * @since 1.0.1
+		 *
+		 * @param array<string, string> $tabs Map of tab slug => label.
+		 */
+		$filtered = apply_filters( 'openbridge_admin_tabs', $default_tabs );
+		if ( ! is_array( $filtered ) || empty( $filtered ) ) {
+			return $default_tabs;
+		}
+
+		$tabs = array();
+		foreach ( $filtered as $slug => $label ) {
+			$clean_slug = sanitize_key( (string) $slug );
+			if ( '' !== $clean_slug && is_string( $label ) && '' !== $label ) {
+				$tabs[ $clean_slug ] = $label;
+			}
+		}
+
+		if ( ! isset( $tabs['endpoints'] ) ) {
+			$tabs = array_merge( $default_tabs, $tabs );
+		}
+
+		return $tabs;
+	}
+
+	/**
+	 * Return the active tab slug validated against registered tabs.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @return string Active tab slug.
+	 */
+	public static function get_active_tab(): string {
+		$tabs = self::get_admin_tabs();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation tab selection.
+		$requested = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( (string) $_GET['tab'] ) ) : 'endpoints';
+
+		return isset( $tabs[ $requested ] ) ? $requested : 'endpoints';
 	}
 
 	/**
@@ -129,24 +197,75 @@ final class SettingsPage {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'openbridge-ai-connector' ) );
 		}
+
+		$tabs       = self::get_admin_tabs();
+		$active_tab = self::get_active_tab();
+		$max_slots  = EndpointStore::get_max_slots();
 		?>
 		<div class="wrap openbridge-wrap">
 			<div class="openbridge-header">
 				<div>
 					<h1><?php esc_html_e( 'OpenBridge AI Connector', 'openbridge-ai-connector' ); ?></h1>
 					<p class="openbridge-subtitle">
-						<?php esc_html_e( 'Connect up to 5 simultaneous OpenAI-compatible AI providers (Token Harbor, OpenRouter, Groq, DeepSeek, Together, Ollama, LM Studio, or any custom /v1 API) directly to WordPress Connectors and the WP AI Client.', 'openbridge-ai-connector' ); ?>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %d: maximum number of simultaneous AI endpoint slots */
+								__( 'Connect up to %d simultaneous OpenAI-compatible AI providers (Token Harbor, OpenRouter, Groq, DeepSeek, Together, Ollama, LM Studio, or any custom /v1 API) directly to WordPress Connectors and the WP AI Client.', 'openbridge-ai-connector' ),
+								$max_slots
+							)
+						);
+						?>
 					</p>
 				</div>
 				<div class="openbridge-header-actions">
 					<a class="button" href="<?php echo esc_url( admin_url( 'options-connectors.php' ) ); ?>">
 						<?php esc_html_e( 'Open Settings → Connectors', 'openbridge-ai-connector' ); ?>
 					</a>
-					<button type="button" class="button button-primary" id="openbridge-add-btn">
-						<?php esc_html_e( '+ Add Endpoint', 'openbridge-ai-connector' ); ?>
-					</button>
+					<?php if ( 'endpoints' === $active_tab ) : ?>
+						<button type="button" class="button button-primary" id="openbridge-add-btn">
+							<?php esc_html_e( '+ Add Endpoint', 'openbridge-ai-connector' ); ?>
+						</button>
+					<?php endif; ?>
 				</div>
 			</div>
+
+			<?php if ( count( $tabs ) > 1 ) : ?>
+				<nav class="nav-tab-wrapper openbridge-nav-tabs" aria-label="<?php esc_attr_e( 'OpenBridge sections', 'openbridge-ai-connector' ); ?>">
+					<?php foreach ( $tabs as $tab_slug => $tab_label ) : ?>
+						<?php
+						$tab_url = add_query_arg(
+							array(
+								'page' => self::PAGE_SLUG,
+								'tab'  => $tab_slug,
+							),
+							admin_url( 'options-general.php' )
+						);
+						?>
+						<a
+							href="<?php echo esc_url( $tab_url ); ?>"
+							class="nav-tab <?php echo $active_tab === $tab_slug ? 'nav-tab-active' : ''; ?>"
+						>
+							<?php echo esc_html( $tab_label ); ?>
+						</a>
+					<?php endforeach; ?>
+				</nav>
+			<?php endif; ?>
+
+			<?php
+			if ( 'endpoints' !== $active_tab ) {
+				/**
+				 * Fires to render content for an extension-registered admin tab.
+				 *
+				 * @since 1.0.1
+				 *
+				 * @param string $active_tab Active tab slug.
+				 */
+				do_action( 'openbridge_admin_render_tab', $active_tab );
+				echo '</div>';
+				return;
+			}
+			?>
 
 			<div id="openbridge-notice" class="openbridge-notice" role="status" aria-live="polite" hidden></div>
 
@@ -270,6 +389,15 @@ final class SettingsPage {
 								</div>
 							</div>
 						</details>
+
+						<?php
+						/**
+						 * Fires inside the endpoint editor form after built-in fields.
+						 *
+						 * @since 1.0.1
+						 */
+						do_action( 'openbridge_endpoint_editor_after_fields' );
+						?>
 
 						<div id="openbridge-test-result" class="openbridge-test-result" hidden></div>
 

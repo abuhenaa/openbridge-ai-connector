@@ -5,7 +5,7 @@
  * Description:       Connect up to 5 OpenAI-compatible AI endpoints (Token Harbor, OpenRouter, Groq, DeepSeek, Ollama, LM Studio, or custom APIs) to WordPress.
  * Requires at least: 7.0
  * Requires PHP:      8.1
- * Version:           1.0.0
+ * Version:           1.0.1
  * Author:            Abu Hena
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OPENBRIDGE_AI_CONNECTOR_VERSION', '1.0.0' );
+define( 'OPENBRIDGE_AI_CONNECTOR_VERSION', '1.0.1' );
 define( 'OPENBRIDGE_AI_CONNECTOR_FILE', __FILE__ );
 define( 'OPENBRIDGE_AI_CONNECTOR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OPENBRIDGE_AI_CONNECTOR_URL', plugin_dir_url( __FILE__ ) );

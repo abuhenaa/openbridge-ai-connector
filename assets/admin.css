@@ -319,3 +319,7 @@
 	border: 1px dashed #c3c4c7;
 	border-radius: 6px;
 }
+
+.openbridge-nav-tabs {
+	margin-bottom: 20px;
+}
