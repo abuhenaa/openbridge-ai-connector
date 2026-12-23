@@ -4,11 +4,11 @@ Tags: connector, ai, openai-compatible, llm, ollama
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect up to 5 OpenAI-compatible AI endpoints (Token Harbor, OpenRouter, Groq, DeepSeek, Ollama, LM Studio, or custom APIs) to WordPress.
+Connect up to 5 OpenAI-compatible AI endpoints (OpenRouter, Ollama, Groq, DeepSeek, LM Studio, Token Harbor, or custom APIs) to WordPress.
 
 == Description ==
 
@@ -18,7 +18,7 @@ Mix cloud AI gateways and self-hosted local servers (such as Ollama or LM Studio
 
 = Key Features =
 
-* **5 Simultaneous Endpoints:** Register Token Harbor, OpenRouter, Groq, DeepSeek, Together AI, Fireworks AI, xAI, Ollama, LM Studio, or any custom `/v1` API side by side.
+* **5 Simultaneous Endpoints:** Register OpenRouter, Ollama, Groq, DeepSeek, LM Studio, Token Harbor, Together AI, Fireworks AI, xAI, or any custom `/v1` API side by side.
 * **One-Click Provider Presets:** Pre-filled endpoint templates in **Settings → OpenBridge AI** so administrators do not need to manually look up `/v1` base URLs.
 * **Native WordPress 7.0 Connectors Credential Ownership:** API keys are stored, masked, validated, and injected exclusively by WordPress Core in **Settings → Connectors** (including environment variable and `wp-config.php` constant support). OpenBridge never reads or stores raw connector API keys.
 * **Full AI Client Capabilities:**
@@ -30,7 +30,7 @@ Mix cloud AI gateways and self-hosted local servers (such as Ollama or LM Studio
 
 = Going Further with OpenBridge Pro =
 
-Running AI in production or across client sites? **[OpenBridge Pro](https://openbridge-pro.vercel.app/)** is an optional paid add-on that plugs directly into **Settings → OpenBridge AI** with full gateway controls:
+Running AI in production or across client sites? **[OpenBridge Pro](https://openbridge-pro.vercel.app/?utm_source=wporg&utm_medium=readme&utm_campaign=openbridge_pro)** is an optional paid add-on that plugs directly into **Settings → OpenBridge AI** with full gateway controls:
 
 * **20 Simultaneous Endpoint Slots & 16 Presets:** Expand from 5 to 20 slots and unlock enterprise presets for Azure AI Foundry, Cloudflare AI Gateway, LiteLLM Proxy, Mistral, Perplexity, and Cerebras.
 * **Local Token Usage Ledger & Spend Caps:** Track tokens, latency, HTTP status, and estimated USD cost in your own MySQL database (zero prompt text stored), export CSVs, edit per-1M token model rates, and enforce daily or monthly hard caps with email alerts.
@@ -39,7 +39,7 @@ Running AI in production or across client sites? **[OpenBridge Pro](https://open
 * **WordPress Role Access & Model Quotas:** Allowlist specific slots and wildcard model patterns per WordPress role.
 * **Sanitized JSON Config Portability:** Export and import endpoints, spend caps, pricing tables, and role rules between staging and production with zero secrets leaked, plus one-click slot cloning and automatic log pruning.
 
-[Explore OpenBridge Pro plans & live screenshots →](https://openbridge-pro.vercel.app/)
+[Explore OpenBridge Pro plans & live screenshots →](https://openbridge-pro.vercel.app/?utm_source=wporg&utm_medium=readme&utm_campaign=openbridge_pro_footer#pricing)
 
 == External services ==
 
@@ -65,11 +65,15 @@ Below are the optional one-click third-party service presets included in the plu
 1. Upload the `openbridge-ai-connector` folder to `/wp-content/plugins/` or install it directly through the WordPress Plugins screen.
 2. Activate the plugin through the **Plugins** menu in WordPress (requires WordPress 7.0+ and PHP 8.1+).
 3. Go to **Settings → OpenBridge AI** and click **+ Add Endpoint**.
-4. Pick a preset (such as **Token Harbor**, **OpenRouter**, **Groq**, or **Ollama**) or enter any custom `/v1` Base URL, then click **Save Endpoint**.
+4. Pick a preset (such as **OpenRouter**, **Ollama**, **Groq**, **DeepSeek**, or **Token Harbor**) or enter any custom `/v1` Base URL, then click **Save Endpoint**.
 5. For endpoints that require an API key, open **Settings → Connectors**, locate your new endpoint card, and save your API key there.
 6. Return to **Settings → OpenBridge AI** anytime to test the live connection or pin specific allowed models. Your endpoint is now ready for the official WordPress **AI** plugin and any plugin using `wp_ai_client_prompt()`.
 
 == Frequently Asked Questions ==
+
+= Why use OpenBridge instead of separate single-provider connector plugins? =
+
+Instead of installing and maintaining a separate plugin for each API, OpenBridge manages up to 5 cloud gateways and local servers (OpenRouter, Ollama, Groq, DeepSeek, LM Studio, Token Harbor, Together AI, Fireworks AI, xAI, or custom `/v1` APIs) from one native WordPress screen — with live connection testing, clickable model pinning, and strict WordPress Core credential ownership.
 
 = Can I connect multiple AI providers at the same time? =
 
@@ -95,6 +99,10 @@ Open the **Allowed / Pinned Model IDs** section in the endpoint editor and enter
 4. Using an OpenBridge-connected model inside the WordPress AI Workspace.
 
 == Changelog ==
+
+= 1.0.2 =
+* Added an informational Pro Features tab under Settings → OpenBridge AI (hidden automatically when OpenBridge Pro is active).
+* Updated provider ordering, FAQ, and documentation links in readme.txt.
 
 = 1.0.1 =
 * Added neutral admin UI extension hooks (`openbridge_admin_tabs`, `openbridge_admin_render_tab`, `openbridge_admin_enqueue_scripts`, `openbridge_endpoint_editor_after_fields`) and dynamic slot count display.

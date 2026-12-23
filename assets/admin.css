@@ -323,3 +323,299 @@
 .openbridge-nav-tabs {
 	margin-bottom: 20px;
 }
+
+.openbridge-nav-tab-pro {
+	color: #135e96;
+	font-weight: 600;
+}
+
+.openbridge-pro-footnote {
+	margin: 14px 2px 0;
+	font-size: 13px;
+	color: #50575e;
+}
+
+.openbridge-pro-footnote a {
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.openbridge-pro-footnote a:hover {
+	text-decoration: underline;
+}
+
+.openbridge-pro-page {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.openbridge-pro-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+	gap: 24px;
+	align-items: center;
+	padding: 28px;
+	border-radius: 8px;
+	background: #101622;
+	border: 1px solid #1e293b;
+	color: #f1f5f9;
+}
+
+.openbridge-pro-eyebrow {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba(90, 185, 252, 0.16);
+	border: 1px solid rgba(90, 185, 252, 0.35);
+	color: #7cc4fa;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	margin-bottom: 12px;
+}
+
+.openbridge-pro-hero h2 {
+	margin: 0 0 10px;
+	font-size: 24px;
+	line-height: 1.25;
+	color: #fff;
+}
+
+.openbridge-pro-hero p {
+	margin: 0 0 18px;
+	color: #cbd5e1;
+	font-size: 14px;
+	line-height: 1.55;
+	max-width: 640px;
+}
+
+.openbridge-pro-hero-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+.openbridge-pro-btn-ghost {
+	background: transparent !important;
+	border-color: rgba(241, 245, 249, 0.35) !important;
+	color: #f1f5f9 !important;
+}
+
+.openbridge-pro-btn-ghost:hover {
+	border-color: #fff !important;
+	color: #fff !important;
+	background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.openbridge-pro-trust {
+	margin: 0 !important;
+	font-size: 12px !important;
+	color: #94a3b8 !important;
+}
+
+.openbridge-pro-hero-stats {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.openbridge-pro-hero-stats > div {
+	padding: 14px 16px;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.05);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.openbridge-pro-hero-stats strong {
+	display: block;
+	font-size: 22px;
+	line-height: 1.2;
+	color: #7cc4fa;
+	font-family: Consolas, Monaco, monospace;
+}
+
+.openbridge-pro-hero-stats span {
+	display: block;
+	margin-top: 4px;
+	font-size: 12px;
+	color: #cbd5e1;
+}
+
+.openbridge-pro-section .openbridge-panel-head {
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.openbridge-pro-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+	gap: 16px;
+}
+
+.openbridge-pro-card {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 18px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fbfbfc;
+}
+
+.openbridge-pro-card .openbridge-badge {
+	align-self: flex-start;
+}
+
+.openbridge-pro-card h3 {
+	margin: 2px 0 0;
+	font-size: 15px;
+	color: #1d2327;
+}
+
+.openbridge-pro-card-summary {
+	margin: 0;
+	font-size: 13px;
+	color: #50575e;
+	line-height: 1.5;
+}
+
+.openbridge-pro-checks {
+	margin: 4px 0 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.openbridge-pro-checks li {
+	position: relative;
+	padding-left: 18px;
+	font-size: 12.5px;
+	color: #2c3338;
+	line-height: 1.4;
+}
+
+.openbridge-pro-checks li::before {
+	content: "✓";
+	position: absolute;
+	left: 0;
+	top: 0;
+	color: #007017;
+	font-weight: 700;
+}
+
+.openbridge-pro-table-wrap {
+	overflow-x: auto;
+}
+
+.openbridge-pro-table th:nth-child(2),
+.openbridge-pro-table td:nth-child(2),
+.openbridge-pro-table th:nth-child(3),
+.openbridge-pro-table td:nth-child(3) {
+	width: 24%;
+}
+
+.openbridge-pro-cell-no {
+	color: #8c8f94;
+}
+
+.openbridge-pro-cell-val {
+	color: #2c3338;
+	font-weight: 500;
+}
+
+.openbridge-pro-cell-pro {
+	color: #007017;
+	font-weight: 600;
+}
+
+.openbridge-pro-plans {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 16px;
+}
+
+.openbridge-pro-plan {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 20px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+}
+
+.openbridge-pro-plan.is-featured {
+	border-color: #2271b1;
+	background: #f6f9fc;
+	box-shadow: 0 0 0 1px #2271b1;
+}
+
+.openbridge-pro-plan-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.openbridge-pro-plan-head h3 {
+	margin: 0;
+	font-size: 16px;
+}
+
+.openbridge-pro-plan .openbridge-muted {
+	margin: 0;
+	min-height: 36px;
+}
+
+.openbridge-pro-price {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	margin-top: 4px;
+}
+
+.openbridge-pro-price strong {
+	font-size: 28px;
+	line-height: 1.1;
+	color: #1d2327;
+	font-family: Consolas, Monaco, monospace;
+}
+
+.openbridge-pro-price span {
+	font-size: 12.5px;
+	color: #50575e;
+}
+
+.openbridge-pro-lifetime {
+	margin: 0 0 8px;
+	font-size: 12px;
+	color: #646970;
+}
+
+.openbridge-pro-plan-btn {
+	text-align: center;
+	margin-top: auto;
+}
+
+.openbridge-pro-guarantee {
+	margin: 16px 0 0;
+	padding: 12px 14px;
+	border-radius: 4px;
+	background: #edfaef;
+	border: 1px solid #b8e6bf;
+	color: #1d2327;
+	font-size: 13px;
+}
+
+@media screen and (max-width: 860px) {
+	.openbridge-pro-hero {
+		grid-template-columns: 1fr;
+		padding: 20px;
+	}
+}
